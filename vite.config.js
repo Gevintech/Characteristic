@@ -1,10 +1,15 @@
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+// The Android app (Capacitor) bundles every file locally, so it needs no
+// service worker: `npm run build:android` sets CAPACITOR=1 to leave it out.
+const NATIVE = process.env.CAPACITOR === '1';
+
 export default defineConfig({
   build: { target: 'es2020', sourcemap: false },
   plugins: [
     VitePWA({
+      disable: NATIVE,
       registerType: 'autoUpdate',
       injectRegister: 'auto',
       includeManifestIcons: false, // icons are already matched by the glob; duplicates abort precaching

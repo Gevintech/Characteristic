@@ -1,0 +1,100 @@
+name: Android APK
+
+# Builds an installable APK with Capacitor on every push to main and publishes it
+# as the "android-latest" pre-release, so it can be downloaded straight to a phone.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write # needed to publish the APK as a GitHub release
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest # has the Android SDK preinstalled
+    timeout-minutes: 40
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      VERSION_NAME: 0.1.${{ github.run_number }}
+      HAS_SIGNING_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24 # Capacitor 9 CLI requires Node 24+
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - run: npm ci
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build web app and copy it into the Android project
+        run: npm run build:android
+
+      # Without a release key, sign with a debug key that is kept between runs,
+      # so a new APK installs over the old one without losing progress.
+      - name: Restore debug signing key
+        if: env.HAS_SIGNING_KEY != 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: android-debug-keystore-v1
+
+      - name: Build debug APK
+        if: env.HAS_SIGNING_KEY != 'true'
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Build signed release APK
+        if: env.HAS_SIGNING_KEY == 'true'
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/release.keystore"
+          ./gradlew --no-daemon assembleRelease
+          rm -f "$RUNNER_TEMP/release.keystore"
+
+      - name: Collect APK
+        id: apk
+        run: |
+          src=$(ls android/app/build/outputs/apk/*/*.apk | head -n1)
+          out="RookeryChess-${VERSION_NAME}.apk"
+          cp "$src" "$out"
+          ls -l "$out"
+          echo "file=$out" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RookeryChess-apk
+          path: ${{ steps.apk.outputs.file }}
+          retention-days: 30
+
+      - name: Publish as "android-latest" pre-release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android-latest --yes --cleanup-tag || true
+          gh release create android-latest "${{ steps.apk.outputs.file }}" \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "Rookery Chess ${VERSION_NAME} (Android)" \
+            --notes "Latest Android build from commit ${GITHUB_SHA::7}. Download the .apk on your phone and open it to install (allow installing from your browser when asked). Offline play vs Stockfish, pass-and-play, puzzles and lessons. Online play is not available yet."

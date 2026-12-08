@@ -22,5 +22,6 @@
 - Friends, chat with moderation, tournaments (arena/Swiss), spectating
 
 ## Phase 5 — Native apps
-- Capacitor Android build (APK/AAB) via GitHub Actions — **not built yet**
+- Capacitor Android project + GitHub Actions APK workflow — **set up; first build runs on GitHub, not yet tested on a phone** (see docs/ANDROID.md)
+- Play Store bundle (AAB) and release signing
 - iOS requires a Mac or a cloud macOS runner and an Apple developer account — **not built yet**

@@ -5,7 +5,8 @@ import './styles/themes.css';
 import './styles/screens.css';
 import './styles/dashboard.css';
 
-import { route, startRouter } from './router.js';
+import { route, startRouter, navigate } from './router.js';
+import { initNative } from './services/native.js';
 import { mountHome, mountGames } from './screens/home-screen.js';
 import { mountPlay } from './screens/play-screen.js';
 import { mountSetup } from './screens/setup-screen.js';
@@ -35,3 +36,4 @@ route('lesson/:id', mountLesson);
 window.addEventListener('pointerdown', unlockAudio, { once: true, capture: true });
 
 startRouter(document.getElementById('app'));
+initNative({ navigate });

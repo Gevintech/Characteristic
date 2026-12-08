@@ -10,6 +10,7 @@ Everything below was checked before inclusion. Full licence texts ship next to t
 | Celtic, Fantasy, Spatial piece sets by Maurizio Monge | 2D pieces | MIT | `public/assets/pieces/{celtic,fantasy,spatial}/` |
 | Chessnut piece set by Alexis Luengas | 2D pieces | Apache-2.0 | `public/assets/pieces/chessnut/` |
 | [Fraunces](https://github.com/undercasetype/Fraunces) via `@fontsource-variable/fraunces` | Display font | SIL OFL 1.1 | npm dependency |
+| [Capacitor](https://capacitorjs.com) 9 (`@capacitor/core`, `android`, `app`, `cli`) | Android app shell | MIT | npm dependency, `android/` |
 | vite-plugin-pwa / Workbox | Service worker | MIT | build tool |
 
 ## About the Stockfish GPL

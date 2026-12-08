@@ -26,6 +26,10 @@ npm run build        # production build → dist/
 npm run test:e2e     # Playwright on a Pixel 5 profile (builds + previews automatically)
 ```
 
+## Android APK
+
+Every push to `main` builds an APK on GitHub and publishes it under **Releases → android-latest**. See [docs/ANDROID.md](docs/ANDROID.md).
+
 ## Deploy
 
 On Vercel, import the repo. `vercel.json` already sets the Vite build and the cache headers, and no environment variables are needed for the offline game.
@@ -35,5 +39,6 @@ On Vercel, import the repo. `vercel.json` already sets the Vite build and the ca
 - [Architecture](docs/ARCHITECTURE.md)
 - [Puzzles](docs/PUZZLES.md)
 - [Roadmap](docs/ROADMAP.md)
+- [Android app (APK)](docs/ANDROID.md)
 - [Working from an Android phone](docs/DEVELOPING_FROM_ANDROID.md)
 - [Third-party licences](THIRD_PARTY_LICENSES.md). Stockfish is GPL-3.0; please read that file before you redistribute the app.

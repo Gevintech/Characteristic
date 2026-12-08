@@ -1,0 +1,13 @@
+{
+  "appId": "com.gevintech.rookerychess",
+  "appName": "Rookery Chess",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#120f0d"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}
