@@ -1,0 +1,110 @@
+/*
+ * Board themes. Textures are tiny inline SVG noise filters (original, no
+ * image licensing, a few hundred bytes each) blended over flat square colours.
+ */
+
+/* Classic Wood — warm oak and walnut with a long grain */
+[data-theme='wood'] {
+  --light: #e9c999;
+  --dark: #a8683c;
+  --coord-on-light: #8b552d;
+  --coord-on-dark: #f6e2c0;
+  --last: rgba(255, 214, 92, 0.42);
+  --selected: rgba(255, 214, 92, 0.58);
+  --texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.22' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.24 0 0 0 0 0.1 0 0 0 1.1 -0.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --texture-opacity: 0.55;
+}
+
+/* Modern Minimal — cool paper and slate, flat */
+[data-theme='minimal'] {
+  --light: #eef0f2;
+  --dark: #8fa3b0;
+  --coord-on-light: #6d8291;
+  --coord-on-dark: #f3f6f8;
+  --last: rgba(120, 190, 255, 0.38);
+  --selected: rgba(120, 190, 255, 0.5);
+  --dest: rgba(20, 40, 60, 0.25);
+}
+
+/* Midnight — low-glare dark board for night play */
+[data-theme='dark'] {
+  --light: #5a5f6b;
+  --dark: #353943;
+  --coord-on-light: #9aa0ad;
+  --coord-on-dark: #8b919e;
+  --last: rgba(216, 168, 85, 0.36);
+  --selected: rgba(216, 168, 85, 0.5);
+  --dest: rgba(0, 0, 0, 0.35);
+  --hover: rgba(216, 168, 85, 0.6);
+}
+
+/* Marble — white Carrara and green-grey veined stone */
+[data-theme='marble'] {
+  --light: #efece6;
+  --dark: #8c9b94;
+  --coord-on-light: #7f8c86;
+  --coord-on-dark: #f2f1ec;
+  --last: rgba(214, 178, 96, 0.42);
+  --selected: rgba(214, 178, 96, 0.55);
+  --texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.012 0.02' numOctaves='5' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.25 0 0 0 0 0.27 0 0 0 0 0.27 -1.6 0 0 0 1.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+  --texture-opacity: 0.5;
+}
+
+/* Tournament — the green-and-buff roll-up vinyl of club events */
+[data-theme='tournament'] {
+  --light: #ebeccf;
+  --dark: #6f9154;
+  --coord-on-light: #5f7d47;
+  --coord-on-dark: #eef0d7;
+  --last: rgba(246, 235, 90, 0.5);
+  --selected: rgba(246, 235, 90, 0.62);
+  --dest: rgba(20, 40, 10, 0.28);
+}
+
+/* Rosewood & Brass — premium dark wood with a brass inlay frame */
+[data-theme='premium'] {
+  --light: #e3c99b;
+  --dark: #5e3626;
+  --coord-on-light: #6e4330;
+  --coord-on-dark: #e9c98f;
+  --last: rgba(241, 207, 138, 0.42);
+  --selected: rgba(241, 207, 138, 0.58);
+  --dest: rgba(25, 10, 5, 0.32);
+  --texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.3' numOctaves='4' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.12 0 0 0 0 0.06 0 0 0 1.2 -0.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23r)'/%3E%3C/svg%3E");
+  --texture-opacity: 0.6;
+}
+
+.board[data-theme='premium'] {
+  box-shadow:
+    0 0 0 2px #b98a3e,
+    0 0 0 3px #3b2416,
+    0 18px 40px -18px rgba(0, 0, 0, 0.85);
+}
+
+/* Small theme swatches in settings */
+.swatch-board[data-theme] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+}
+
+.swatch-board i.l {
+  background: var(--light);
+}
+
+.swatch-board i.d {
+  background: var(--dark);
+}
+
+.swatch-board::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--texture, none);
+  background-size: 300%;
+  opacity: var(--texture-opacity, 0);
+  mix-blend-mode: multiply;
+}

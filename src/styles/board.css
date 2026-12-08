@@ -1,0 +1,318 @@
+/* ===== Chessboard ===== */
+.board {
+  --light: #ead1a6;
+  --dark: #a56b40;
+  --coord-on-light: rgba(120, 72, 36, 0.9);
+  --coord-on-dark: rgba(250, 230, 200, 0.92);
+  --last: rgba(232, 196, 70, 0.42);
+  --selected: rgba(232, 196, 70, 0.55);
+  --dest: rgba(30, 20, 10, 0.28);
+  --hover: rgba(255, 255, 255, 0.45);
+  --check: rgba(240, 40, 30, 0.85);
+  --frame: none;
+  --frame-pad: 0px;
+  --texture: none;
+  --texture-blend: multiply;
+  --texture-opacity: 0;
+
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  contain: layout paint;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 18px 40px -18px rgba(0, 0, 0, 0.8),
+    0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.board-grid {
+  position: absolute;
+  inset: 0;
+}
+
+.board-squares {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+}
+
+.board-squares::after {
+  /* material texture (wood grain, marble veins…) */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--texture);
+  background-size: cover;
+  mix-blend-mode: var(--texture-blend);
+  opacity: var(--texture-opacity);
+  pointer-events: none;
+}
+
+.sq {
+  position: relative;
+}
+
+.sq.light {
+  background: var(--light);
+}
+
+.sq.dark {
+  background: var(--dark);
+}
+
+.coord {
+  position: absolute;
+  font: 700 clamp(8px, 2.3cqi, 12px) / 1 var(--ui);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.board {
+  container-type: inline-size;
+}
+
+.coord-rank {
+  top: 3px;
+  left: 3px;
+}
+
+.coord-file {
+  bottom: 2px;
+  right: 3px;
+}
+
+.sq.light .coord {
+  color: var(--coord-on-light);
+}
+
+.sq.dark .coord {
+  color: var(--coord-on-dark);
+}
+
+.board.no-coords .coord {
+  display: none;
+}
+
+/* marks: last move, selection, legal destinations, check */
+.board-marks,
+.board-pieces {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.mark,
+.piece {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 12.5%;
+  height: 12.5%;
+}
+
+.mark.last {
+  background: var(--last);
+}
+
+.mark.selected {
+  background: var(--selected);
+}
+
+.mark.hover {
+  box-shadow: inset 0 0 0 4px var(--hover);
+}
+
+.mark.dest {
+  background: radial-gradient(circle, var(--dest) 0 17%, transparent 18%);
+}
+
+.mark.dest.capture {
+  background: radial-gradient(circle, transparent 0 79%, var(--dest) 80%);
+}
+
+.mark.check {
+  background: radial-gradient(circle, var(--check) 0%, rgba(240, 40, 30, 0.45) 40%, transparent 72%);
+}
+
+.piece {
+  background-image: var(--img);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  will-change: transform;
+  z-index: 2;
+  filter: drop-shadow(0 2px 1.5px rgba(0, 0, 0, 0.28));
+}
+
+.piece.animating {
+  transition: transform var(--anim, 220ms) cubic-bezier(0.25, 0.8, 0.3, 1);
+}
+
+.piece.dragging {
+  z-index: 10;
+  transition: none;
+  scale: 1.18;
+  filter: drop-shadow(0 10px 8px rgba(0, 0, 0, 0.4));
+  cursor: grabbing;
+}
+
+.piece.fade-in {
+  animation: piece-in var(--anim, 220ms) ease;
+}
+
+.piece.fade-out {
+  opacity: 0;
+  transition: opacity var(--anim, 220ms) ease;
+  z-index: 1;
+}
+
+@keyframes piece-in {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+
+.board-arrows {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.arrow line {
+  stroke: currentColor;
+}
+
+.arrow polygon {
+  fill: currentColor;
+}
+
+.arrow {
+  opacity: 0.82;
+}
+
+.arrow-good {
+  color: #3f9a5a;
+}
+
+.arrow-hint {
+  color: #2e7fc2;
+}
+
+.arrow-bad {
+  color: #c64a3a;
+}
+
+.board.viewing-history::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 3px rgba(216, 168, 85, 0.75);
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* promotion picker */
+.promo-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: rgba(10, 8, 6, 0.55);
+  animation: fade 0.15s ease;
+}
+
+.promo-choice {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 12.5%;
+  height: 12.5%;
+  background-color: #f6efe3;
+  background-size: 86%;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-radius: 50%;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  transition: background-color 0.15s, border-radius 0.15s;
+}
+
+.promo-choice:hover,
+.promo-choice:focus-visible {
+  background-color: #ffd98a;
+  border-radius: 18%;
+}
+
+/* ===== 3D view: rendered board + upright Staunton sprites ===== */
+.board.is3d {
+  aspect-ratio: 1024 / 958;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  overflow: visible;
+  contain: layout;
+  border-radius: 0;
+  box-shadow:
+    0 30px 40px -18px rgba(0, 0, 0, 0.75),
+    0 8px 14px -6px rgba(0, 0, 0, 0.5);
+}
+
+/* The 8×8 grid occupies the top 97.1% of the render; the rest is the frame edge. */
+.board.is3d .board-grid {
+  top: 0.54%;
+  bottom: auto;
+  height: 97.13%;
+}
+
+.board.is3d .sq {
+  background: transparent;
+}
+
+.board.is3d .board-squares::after {
+  display: none;
+}
+
+.board.is3d .mark.last {
+  background: rgba(255, 224, 110, 0.38);
+}
+
+.board.is3d .piece {
+  background: none;
+  filter: none;
+}
+
+.board.is3d .piece::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  width: 118%;
+  aspect-ratio: 180 / 230;
+  transform: translateX(-50%);
+  background: var(--img) center bottom / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.board.is3d .piece.dragging::before {
+  filter: drop-shadow(0 14px 10px rgba(0, 0, 0, 0.45));
+}
+
+.board.is3d .board-arrows {
+  z-index: 30;
+}
+
+.board.is3d .promo-overlay {
+  z-index: 40;
+}
+
+.board.is3d .promo-choice {
+  background-size: 70% auto;
+  background-position: center 30%;
+}
