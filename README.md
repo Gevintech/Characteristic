@@ -9,6 +9,13 @@ A mobile-first chess game that runs in the browser and installs as an app (PWA).
 
 Online multiplayer, accounts and leaderboards are **Phase 3** and are **not implemented yet**. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## Screenshots (Pixel 5 profile, real build)
+
+<p>
+<img src="docs/screenshots/1-dashboard.png" width="200"> <img src="docs/screenshots/3-game-vs-stockfish.png" width="200">
+<img src="docs/screenshots/5-daily-puzzle.png" width="200"> <img src="docs/screenshots/2-play-menu.png" width="200">
+</p>
+
 ## Commands
 
 ```bash
