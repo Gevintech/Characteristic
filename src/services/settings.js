@@ -76,16 +76,23 @@ export function onSettingsChange(cb) {
 
 export const animMs = () => ANIMATION_SPEEDS[current.animation] ?? 220;
 
+// Absolute URLs: these are used inside CSS custom properties, where a relative
+// url() would resolve against the stylesheet instead of the page.
+const asset = (path) => {
+  const rel = `${import.meta.env.BASE_URL}${path}`;
+  return typeof document === 'undefined' ? rel : new URL(rel, document.baseURI).href;
+};
+
 export function pieceUrl(set, code) {
-  return `${import.meta.env.BASE_URL}assets/pieces/${set}/${code}.svg`;
+  return asset(`assets/pieces/${set}/${code}.svg`);
 }
 
 export function piece3dUrl(set, code, mirror = false) {
-  return `${import.meta.env.BASE_URL}assets/pieces3d/${set}/${code}${mirror ? '-f' : ''}.webp`;
+  return asset(`assets/pieces3d/${set}/${code}${mirror ? '-f' : ''}.webp`);
 }
 
 export function board3dUrl(id) {
-  return `${import.meta.env.BASE_URL}assets/boards/${id}.webp`;
+  return asset(`assets/boards/${id}.webp`);
 }
 
 /** Board options derived from current settings (used by every screen). */
