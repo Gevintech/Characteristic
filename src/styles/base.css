@@ -1,25 +1,27 @@
-/* ===== Design tokens: a warm, low-light "club room" palette with brass accents ===== */
+/* ===== Design tokens: charcoal surfaces with a fresh green accent ===== */
 :root {
-  --bg: #120f0d;
-  --bg-2: #17130f;
-  --surface: #1d1814;
-  --surface-2: #26201a;
-  --surface-3: #312920;
-  --line: rgba(255, 236, 210, 0.08);
-  --line-2: rgba(255, 236, 210, 0.14);
-  --text: #f4ede3;
-  --muted: #a89c8d;
-  --faint: #6f655a;
-  --brass: #d8a855;
-  --brass-2: #f1cf8a;
-  --brass-ink: #1d1407;
-  --good: #8cc084;
-  --warn: #e6b450;
-  --bad: #e8735b;
-  --radius: 16px;
-  --radius-sm: 10px;
-  --display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
-  --ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --bg: #302e2b;
+  --bg-2: #2a2926;
+  --surface: #262522;
+  --surface-2: #3c3a37;
+  --surface-3: #4a4744;
+  --line: rgba(255, 255, 255, 0.07);
+  --line-2: rgba(255, 255, 255, 0.13);
+  --text: #ffffff;
+  --muted: #c3c2c1;
+  --faint: #8b8987;
+  /* "brass" is the historic token name for the accent colour */
+  --brass: #81b64c;
+  --brass-2: #a3d160;
+  --brass-ink: #ffffff;
+  --accent-shadow: #45753c;
+  --good: #81b64c;
+  --warn: #f7c045;
+  --bad: #e02828;
+  --radius: 10px;
+  --radius-sm: 8px;
+  --display: 'Montserrat Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --ui: 'Montserrat Variable', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --tap: 48px;
@@ -45,11 +47,7 @@ body {
 }
 
 body {
-  background:
-    radial-gradient(120% 60% at 50% -10%, rgba(216, 168, 85, 0.09), transparent 60%),
-    radial-gradient(80% 50% at 100% 100%, rgba(120, 70, 40, 0.12), transparent 60%),
-    var(--bg);
-  background-attachment: fixed;
+  background: var(--bg);
   overscroll-behavior-y: none;
 }
 
@@ -124,9 +122,16 @@ img {
 }
 
 .btn-primary {
-  background: linear-gradient(180deg, var(--brass-2), var(--brass));
+  background: var(--brass);
   color: var(--brass-ink);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 8px 24px -10px rgba(216, 168, 85, 0.6);
+  font-weight: 800;
+  box-shadow: 0 4px 0 var(--accent-shadow);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+}
+
+.btn-primary:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--accent-shadow);
 }
 
 .btn-ghost {

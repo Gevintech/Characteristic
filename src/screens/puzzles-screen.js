@@ -2,9 +2,8 @@ import { Chess } from 'chess.js';
 import { h, relativeDate } from '../utils/dom.js';
 import { icon } from '../components/icons.js';
 import { tabBar } from '../components/tab-bar.js';
-import { miniBoard } from '../components/mini-board.js';
 import { LineTrainer } from '../components/line-trainer.js';
-import { getSettings, piece3dUrl } from '../services/settings.js';
+import { getSettings } from '../services/settings.js';
 import { playSound } from '../services/sound.js';
 import { getProgress, recordPuzzle } from '../services/progress.js';
 import { PUZZLES, THEME_FILTERS, countTheme, dailyPuzzle, nextPuzzle, getPuzzle } from '../puzzles/puzzles.js';
@@ -48,36 +47,42 @@ export function mountPuzzleHub(root) {
     );
   }
 
+  const modeCard = (cls, ic, title, sub, onclick) =>
+    h(`button.cc-mode.${cls}`, { onclick }, h('span.cc-mode-ic', { html: icon(ic) }), h('span.cc-mode-text', {}, h('strong', {}, title), h('span', {}, sub)), h('span.cc-mode-go', { html: icon('next') }));
+  const themesSection = h('section.cc-section', { id: 'themes' }, h('div.cc-head', {}, h('h2', {}, 'Training by theme')), themes);
+
   root.append(
     h(
-      'div.screen.page',
+      'div.screen.cc-page.cc-puzzles',
       {},
-      h('header.page-head', {}, h('h1.page-title', {}, 'Puzzles')),
       h(
-        'div.page-body',
+        'header.cc-curve',
+        {},
+        h('h1', {}, 'Chess Puzzles'),
+        h('span.cc-curve-badge', { html: icon('puzzle') }),
+      ),
+      h(
+        'div.cc-page-body',
         {},
         h(
-          'section.rating-hero',
+          'div.cc-modes',
           {},
-          h('img.rh-art', { src: piece3dUrl('modern-wood', 'wN'), alt: '' }),
-          h('div.rh-label', {}, 'Puzzle rating'),
-          h('div.rh-value', {}, String(p.puzzleRating)),
-          h('div.rh-sub', {}, `${solved} solved · ${attempted ? Math.round((solved / attempted) * 100) : 0}% success · ${PUZZLES.length} puzzles available`),
-          h('button.btn.btn-primary.btn-block', { onclick: () => navigate('puzzles/train') }, 'Solve rated puzzles'),
+          modeCard('m-rated', 'chart', 'Rated', `Train with ${PUZZLES.length} original puzzles · your rating ${p.puzzleRating}`, () => navigate('puzzles/train')),
+          modeCard('m-train', 'book', 'Training', 'Choose puzzles by theme', () => themesSection.scrollIntoView({ behavior: 'smooth' })),
+          modeCard('m-mate', 'target', 'Checkmate Drill', `${countTheme('mate')} mating puzzles near your rating`, () => navigate('puzzles/train/mate')),
+          daily
+            ? modeCard('m-daily', 'calendar', 'Daily Puzzle', dailySolved ? 'Solved today ✓ Come back tomorrow' : `Rated ${daily.rating} · the same puzzle for everyone today`, () => navigate('puzzles/daily'))
+            : null,
         ),
-        daily
-          ? h(
-              'button.daily-row',
-              { onclick: () => navigate('puzzles/daily') },
-              h('div.dr-mini', {}, miniBoard(daily.fen, { orientation: new Chess(daily.fen).turn() === 'w' ? 'b' : 'w' })),
-              h('div.dr-text', {}, h('strong', {}, 'Daily Puzzle'), h('span', {}, dailySolved ? 'Solved today ✓ — come back tomorrow' : `Rated ${daily.rating} · same puzzle for everyone today`)),
-              h('span.mode-arrow', { html: icon('next') }),
-            )
-          : null,
-        h('h2.dash-h', {}, 'Practise a theme'),
-        themes,
-        p.history.length ? h('h2.dash-h', {}, 'Recent attempts') : null,
-        p.history.length ? history : null,
+        h(
+          'div.cc-pz-stats',
+          {},
+          h('div', {}, h('strong', {}, String(p.puzzleRating)), h('span', {}, 'Rating')),
+          h('div', {}, h('strong', {}, String(solved)), h('span', {}, 'Solved')),
+          h('div', {}, h('strong', {}, `${attempted ? Math.round((solved / attempted) * 100) : 0}%`), h('span', {}, 'Success')),
+        ),
+        themesSection,
+        p.history.length ? h('section.cc-section', {}, h('div.cc-head', {}, h('h2', {}, 'Recent attempts')), history) : null,
       ),
       tabBar('puzzles'),
     ),

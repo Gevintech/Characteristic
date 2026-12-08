@@ -181,7 +181,7 @@ export function mountSettings(root) {
           h('li', {}, h('strong', {}, 'Chessnut pieces'), ' — Alexis Luengas, Apache-2.0.'),
           h('li', {}, h('strong', {}, '3D Staunton pieces & boards'), ' — clarkerubber/Staunton-Pieces, MIT.'),
           h('li', {}, h('strong', {}, 'Puzzles & lessons'), ' — original, generated and verified with Stockfish for Rookery.'),
-          h('li', {}, h('strong', {}, 'Fraunces typeface'), ' — Undercase Type, SIL OFL 1.1.'),
+          h('li', {}, h('strong', {}, 'Montserrat typeface'), ' — Julieta Ulanovsky and contributors, SIL OFL 1.1.'),
         ),
       ),
     ),

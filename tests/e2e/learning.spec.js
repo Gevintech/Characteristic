@@ -14,7 +14,8 @@ test('a lesson can be completed and is tracked', async ({ page }) => {
   await page.getByRole('button', { name: 'Finish lesson' }).click();
   await expect(page.locator('.pz-prompt')).toHaveText('Lesson complete!');
   await page.goto('/#/learn');
-  await expect(page.locator('.learn-hero .rh-value')).toHaveText(/^1\//);
+  await expect(page.locator('.cc-next-meta')).toContainText('1/22 lessons done');
+  await expect(page.locator('.cc-lesson.complete')).toHaveCount(1);
 });
 
 test('a wrong lesson move is rejected', async ({ page }) => {
@@ -49,5 +50,5 @@ test('rated puzzle stream: a wrong move costs rating', async ({ page }) => {
   await expect(page.locator('.pz-rating .delta.down')).toBeVisible();
   await expect(page.locator('.pz-explain li')).not.toHaveCount(0, { timeout: 15_000 });
   await page.goto('/#/puzzles');
-  await expect(page.locator('.rh-value')).not.toHaveText('1000');
+  await expect(page.locator('.cc-pz-stats strong').first()).not.toHaveText('1000');
 });

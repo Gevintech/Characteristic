@@ -1,9 +1,10 @@
-import '@fontsource-variable/fraunces/index.css';
+import '@fontsource-variable/montserrat/wght.css';
 import './styles/base.css';
 import './styles/board.css';
 import './styles/themes.css';
 import './styles/screens.css';
 import './styles/dashboard.css';
+import './styles/cc.css';
 
 import { route, startRouter, navigate } from './router.js';
 import { initNative } from './services/native.js';

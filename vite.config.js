@@ -33,7 +33,7 @@ export default defineConfig({
       workbox: {
         // Precache everything, including the 1.9 MB Stockfish WASM, so games work offline.
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,wasm,txt}'],
-        globIgnores: ['**/fraunces-vietnamese*', '**/fraunces-latin-ext*'],
+        globIgnores: ['**/montserrat-*-ext-*', '**/montserrat-vietnamese-*', '**/montserrat-cyrillic-*'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,

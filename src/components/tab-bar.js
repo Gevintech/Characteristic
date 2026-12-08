@@ -2,10 +2,10 @@ import { h } from '../utils/dom.js';
 import { icon } from './icons.js';
 
 const TABS = [
-  { id: 'home', path: '', label: 'Home', ic: 'home' },
-  { id: 'play', path: 'play', label: 'Play', ic: 'board' },
+  { id: 'play', path: '', label: 'Play', ic: 'board' },
   { id: 'puzzles', path: 'puzzles', label: 'Puzzles', ic: 'puzzle' },
-  { id: 'learn', path: 'learn', label: 'Learn', ic: 'book' },
+  { id: 'learn', path: 'learn', label: 'Lessons', ic: 'book' },
+  { id: 'games', path: 'games', label: 'Games', ic: 'layers' },
   { id: 'more', path: 'settings', label: 'More', ic: 'menu' },
 ];
 

@@ -2,44 +2,133 @@ import { h } from '../utils/dom.js';
 import { icon } from '../components/icons.js';
 import { tabBar } from '../components/tab-bar.js';
 import { LineTrainer } from '../components/line-trainer.js';
+import { miniBoard } from '../components/mini-board.js';
 import { getSettings, piece3dUrl } from '../services/settings.js';
 import { playSound } from '../services/sound.js';
 import { getProgress, completeLesson } from '../services/progress.js';
 import { LESSONS, LESSON_CATEGORIES, getLesson } from '../puzzles/lessons.js';
 import { navigate } from '../router.js';
 
+const CAT_ART = {
+  basics: ['wood', 'wR'],
+  special: ['ivory', 'wK'],
+  mates: ['gilded', 'wQ'],
+  tactics: ['metal', 'wN'],
+  openings: ['modern-wood', 'wB'],
+};
+
 export function mountLearn(root) {
   const p = getProgress();
   const done = LESSONS.filter((l) => p.lessons[l.id]).length;
-  const body = h(
-    'div.page-body',
-    {},
-    h(
-      'section.learn-hero',
-      {},
-      h('div', {}, h('div.rh-label', {}, 'Your progress'), h('div.rh-value', {}, `${done}/${LESSONS.length}`), h('div.rh-sub', {}, 'lessons completed')),
-      h('div.hc-bar.wide', {}, h('i', { style: { width: `${(done / LESSONS.length) * 100}%` } })),
-    ),
-  );
-  for (const cat of LESSON_CATEGORIES) {
-    const lessons = LESSONS.filter((l) => l.category === cat.id);
-    const row = h('div.lesson-grid');
-    for (const l of lessons) {
-      const complete = !!p.lessons[l.id];
-      row.append(
+  const next = LESSONS.find((l) => !p.lessons[l.id]);
+  let query = '';
+  let cat = 'all';
+
+  const list = h('div.cc-courses');
+  const render = () => {
+    list.replaceChildren();
+    const q = query.trim().toLowerCase();
+    for (const c of LESSON_CATEGORIES) {
+      if (cat !== 'all' && c.id !== cat) continue;
+      const lessons = LESSONS.filter((l) => l.category === c.id && (!q || l.title.toLowerCase().includes(q) || c.title.toLowerCase().includes(q)));
+      if (!lessons.length) continue;
+      const all = LESSONS.filter((l) => l.category === c.id);
+      const cDone = all.filter((l) => p.lessons[l.id]).length;
+      const [set, code] = CAT_ART[c.id] || ['wood', 'wK'];
+      list.append(
         h(
-          `button.lesson-card${complete ? '.complete' : ''}`,
-          { onclick: () => navigate(`lesson/${l.id}`) },
-          h('img', { src: piece3dUrl(cat.id === 'openings' ? 'ivory' : 'wood', 'w' + l.piece), alt: '' }),
-          h('strong', {}, l.title),
-          h('span', {}, `${l.steps.length} step${l.steps.length > 1 ? 's' : ''}`),
-          complete ? h('span.done-badge', { html: icon('check') }) : null,
+          `article.cc-course.cat-${c.id}`,
+          {},
+          h(
+            'div.cc-banner',
+            {},
+            h('div.cc-banner-text', {}, h('span.cc-banner-kicker', {}, c.sub), h('h2', {}, c.title)),
+            h('img.cc-banner-art', { src: piece3dUrl(set, code), alt: '' }),
+          ),
+          h('div.cc-course-meta', {}, h('span', {}, `${cDone}/${all.length} completed`), h('span', {}, `${all.reduce((n, l) => n + l.steps.length, 0)} challenges`)),
+          h(
+            'div.cc-lessons',
+            {},
+            lessons.map((l) =>
+              h(
+                `button.cc-lesson${p.lessons[l.id] ? '.complete' : ''}`,
+                { onclick: () => navigate(`lesson/${l.id}`) },
+                h('span.cc-lesson-ic', { html: icon(p.lessons[l.id] ? 'check' : 'play') }),
+                h('span.cc-lesson-text', {}, h('strong', {}, l.title), h('span', {}, `${l.steps.length} challenge${l.steps.length > 1 ? 's' : ''}`)),
+                h('span.cc-mode-go', { html: icon('next') }),
+              ),
+            ),
+          ),
         ),
       );
     }
-    body.append(h('section.dash-section', {}, h('h2.dash-h', {}, cat.title), h('p.muted.small.cat-sub', {}, cat.sub), row));
-  }
-  root.append(h('div.screen.page', {}, h('header.page-head', {}, h('h1.page-title', {}, 'Learn')), body, tabBar('learn')));
+    if (!list.children.length) list.append(h('p.cc-empty', {}, 'No lessons match your search.'));
+  };
+
+  const chips = h(
+    'div.cc-chips',
+    { role: 'tablist', 'aria-label': 'Category' },
+    [{ id: 'all', title: 'All' }, ...LESSON_CATEGORIES].map((c) =>
+      h(
+        `button.cc-chip${c.id === cat ? '.on' : ''}`,
+        {
+          role: 'tab',
+          'aria-selected': String(c.id === cat),
+          onclick: (e) => {
+            cat = c.id;
+            for (const b of chips.children) {
+              b.classList.toggle('on', b === e.currentTarget);
+              b.setAttribute('aria-selected', String(b === e.currentTarget));
+            }
+            render();
+          },
+        },
+        c.title,
+      ),
+    ),
+  );
+
+  const nextCard = next
+    ? h(
+        'button.cc-next',
+        { onclick: () => navigate(`lesson/${next.id}`) },
+        h('span.cc-next-board', {}, miniBoard(next.steps[0].fen, { orientation: next.steps[0].player || 'w' }), h('span.cc-next-play', { html: icon('play') })),
+        h(
+          'span.cc-next-text',
+          {},
+          h('span.cc-next-kicker', {}, done ? 'Next lesson' : 'Start here'),
+          h('strong', {}, next.title),
+          h('span.cc-next-meta', {}, `${next.steps.length} challenge${next.steps.length > 1 ? 's' : ''} · ${done}/${LESSONS.length} lessons done`),
+        ),
+      )
+    : h('div.cc-next.all-done', {}, h('span.cc-next-text', {}, h('span.cc-next-kicker', {}, 'All done'), h('strong', {}, `You completed all ${LESSONS.length} lessons`)));
+
+  const search = h('input.cc-search-input', {
+    type: 'search',
+    placeholder: 'Search lessons',
+    'aria-label': 'Search lessons',
+    oninput: (e) => {
+      query = e.target.value;
+      render();
+    },
+  });
+
+  render();
+  root.append(
+    h(
+      'div.screen.cc-page.cc-learn',
+      {},
+      h(
+        'div.cc-page-body',
+        {},
+        nextCard,
+        h('label.cc-search', {}, search, h('span', { html: icon('search') })),
+        chips,
+        list,
+      ),
+      tabBar('learn'),
+    ),
+  );
 }
 
 export function mountLesson(root, { id }) {

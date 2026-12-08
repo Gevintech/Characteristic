@@ -9,7 +9,7 @@ Everything below was checked before inclusion. Full licence texts ship next to t
 | Staunton 3D piece and board renders by clarkerubber ([Staunton-Pieces](https://github.com/clarkerubber/Staunton-Pieces)) | 3D board and pieces (converted to WebP, unaltered otherwise) | MIT | `public/assets/pieces3d/`, `public/assets/boards/` |
 | Celtic, Fantasy, Spatial piece sets by Maurizio Monge | 2D pieces | MIT | `public/assets/pieces/{celtic,fantasy,spatial}/` |
 | Chessnut piece set by Alexis Luengas | 2D pieces | Apache-2.0 | `public/assets/pieces/chessnut/` |
-| [Fraunces](https://github.com/undercasetype/Fraunces) via `@fontsource-variable/fraunces` | Display font | SIL OFL 1.1 | npm dependency |
+| [Montserrat](https://github.com/JulietaUla/Montserrat) via `@fontsource-variable/montserrat` | UI and heading font | SIL OFL 1.1 | npm dependency |
 | [Capacitor](https://capacitorjs.com) 9 (`@capacitor/core`, `android`, `app`, `cli`) | Android app shell | MIT | npm dependency, `android/` |
 | vite-plugin-pwa / Workbox | Service worker | MIT | build tool |
 

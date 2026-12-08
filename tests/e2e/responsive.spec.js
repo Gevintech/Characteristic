@@ -57,7 +57,7 @@ for (const size of SIZES) {
 
 test('home and setup screens have no horizontal overflow on a 320px phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  for (const path of ['/', '/#/play', '/#/puzzles', '/#/learn', '/#/setup/ai', '/#/settings']) {
+  for (const path of ['/', '/#/play', '/#/puzzles', '/#/learn', '/#/games', '/#/setup/ai', '/#/settings']) {
     await page.goto(path);
     await page.waitForTimeout(200);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

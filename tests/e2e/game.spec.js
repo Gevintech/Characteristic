@@ -11,22 +11,44 @@ test('dashboard loads with working navigation and PWA manifest', async ({ page }
   await page.goto('/');
   await expect(page.locator('.play-big')).toBeVisible();
   await expect(page.locator('.tab-bar .tab')).toHaveCount(5);
-  await expect(page.locator('.hero-card')).not.toHaveCount(0);
-  for (const [label, url] of [['Puzzles', /#\/puzzles$/], ['Learn', /#\/learn$/], ['More', /#\/settings$/], ['Home', /#\/$/]]) {
+  await expect(page.locator('.cc-tile')).not.toHaveCount(0);
+  for (const [label, url] of [['Puzzles', /#\/puzzles$/], ['Lessons', /#\/learn$/], ['Games', /#\/games$/], ['More', /#\/settings$/], ['Play', /#\/$/]]) {
     await page.locator('.tab-bar').getByText(label, { exact: true }).click();
     await expect(page).toHaveURL(url);
   }
-  await page.locator('.play-big').click();
-  await expect(page).toHaveURL(/#\/play$/);
-  await expect(page.getByRole('button', { name: /Play Computer/ })).toBeVisible();
   const manifest = await page.locator('link[rel="manifest"]').getAttribute('href');
   const res = await page.request.get(manifest);
   expect(res.ok()).toBe(true);
   const json = await res.json();
   expect(json.display).toBe('standalone');
   expect(json.icons.length).toBeGreaterThanOrEqual(2);
-  await page.getByRole('button', { name: /Pass & Play/ }).click();
+  await page.getByRole('button', { name: 'Pass & Play' }).click();
   await expect(page).toHaveURL(/#\/setup\/local/);
+});
+
+test('time control picker and Play! start a timed game vs Stockfish', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.cc-tc').click();
+  await page.locator('.tc-opt', { hasText: '3 | 2' }).click();
+  await expect(page.locator('.cc-tc')).toContainText('3 | 2');
+  await page.locator('.play-big').click();
+  await expect(page).toHaveURL(/#\/game$/);
+  await expect(page.locator('.game-screen .clock').first()).toHaveText('3:00');
+  await expect(page.locator('.topbar-title')).toContainText('Stockfish');
+});
+
+test('finished games appear in Game History with a result', async ({ page }) => {
+  await startLocalGame(page);
+  await tapMove(page, 'f2', 'f3');
+  await tapMove(page, 'e7', 'e5');
+  await tapMove(page, 'g2', 'g4');
+  await tapMove(page, 'd8', 'h4');
+  await page.goto('/');
+  await expect(page.locator('.cc-hist-row')).toHaveCount(1);
+  await expect(page.locator('.cc-hist-row .cc-res')).toHaveText('0-1');
+  await page.getByRole('button', { name: 'View All Games' }).click();
+  await expect(page).toHaveURL(/#\/games$/);
+  await expect(page.locator('.cc-hist-row')).toHaveCount(1);
 });
 
 test.describe('local two-player game', () => {

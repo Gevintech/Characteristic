@@ -33,4 +33,4 @@ Each build has a higher version number, so a new APK installs **over** the old o
 
 ## Status
 
-The Android project has not yet been compiled. This development container cannot reach Google's Android download servers. The first real build happens in the GitHub workflow, and it has not been tested on a phone yet.
+The APK builds successfully in GitHub Actions; version 0.1.1 was the first. It has not been checked on a real phone yet, so please report anything that looks or behaves wrong.
